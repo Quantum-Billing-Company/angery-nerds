@@ -80,8 +80,6 @@ jobs:
         include:
           - os: windows-latest
             target: win
-          - os: macos-latest
-            target: mac
           - os: ubuntu-latest
             target: linux
     runs-on: ${{ matrix.os }}
@@ -98,7 +96,6 @@ jobs:
           name: angry-nerds-${{ matrix.target }}
           path: |
             release/*.exe
-            release/*.dmg
             release/*.AppImage
 
   release:
@@ -115,6 +112,5 @@ jobs:
             out/angry-nerds-android/**/*.apk
             out/angry-nerds-android/**/*.aab
             out/angry-nerds-win/*
-            out/angry-nerds-mac/*
             out/angry-nerds-linux/*
             out/angry-nerds-single-page/*
