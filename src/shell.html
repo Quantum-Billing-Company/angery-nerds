@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Angry Nerds</title>
+<meta name="claude:search" content="Angry Nerds is a slingshot physics game with 100 levels in 10 outdoor worlds. Fling cute fluffy birds at towers of wood, books, glass, stone and metal to squash purple glitch bugs, from a sunny meadow and a forest to a desert, a beach, snowy peaks and northern lights, with drifting clouds and a boss bug at the end of each world. Birds can split, dash or blast, and every level awards up to three stars. A cartoon launcher game in the style of physics puzzle games.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d1440;--ink:#fff;--y:#ffd23f;--r:#e8452c;--panel:#2a1d63;--u:8px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 "Baloo 2","Trebuchet MS",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#stage{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#2b1a6b,#120b2c)}
+#board{position:relative;width:1200px;height:640px}
+canvas#cv{display:block;width:100%;height:100%;touch-action:none}
+button{font:800 18px "Baloo 2","Trebuchet MS",sans-serif;min-height:48px;padding:0 22px;border:0;border-radius:16px;background:#fff;color:var(--bg);cursor:pointer;box-shadow:0 5px 0 #b7aee0;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
+button.main{background:var(--y);box-shadow:0 5px 0 #c79a00}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #b7aee0}
+button.main:active{box-shadow:0 2px 0 #c79a00}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+.ico{width:24px;height:24px;fill:currentColor;stroke:currentColor}
+#hudBtns{position:absolute;top:calc(var(--u)*1.1);left:calc(var(--u)*1.1);display:flex;gap:calc(var(--u)*.8)}
+#hudBtns button{width:clamp(42px,calc(var(--u)*4.6),62px);height:clamp(42px,calc(var(--u)*4.6),62px);min-height:0;padding:0;border-radius:14px;background:#ffffffe6}
+#hudBtns .ico{width:55%;height:55%}
+.scr{position:fixed;inset:0;display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#140c35a6;overflow:auto;z-index:5}
+.scr[hidden],#hudBtns[hidden],#rotate[hidden],button[hidden]{display:none}
+.panel{background:var(--panel);border:4px solid #ffffff2b;border-radius:26px;padding:clamp(16px,3vw,30px);text-align:center;max-width:min(560px,100%);box-shadow:0 10px 0 #120b2c;animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+h1{margin:0;font-size:clamp(46px,min(11vw,17vh),118px);line-height:1;color:var(--y);text-shadow:4px 4px 0 var(--r),0 9px 0 #120b2c;letter-spacing:.5px}
+h2{margin:0 0 6px;font-size:clamp(26px,min(5vw,8vh),42px);line-height:1.05;color:var(--y);text-shadow:3px 3px 0 var(--r)}
+.tag{margin:8px 0 clamp(10px,3vh,26px);font-size:clamp(16px,min(2.6vw,4.5vh),22px);color:#efe9ff}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#sTitle .panel{background:none;border:0;box-shadow:none}
+#sTitle #bPlay{font-size:26px;min-height:62px;padding:0 46px}
+.bar{display:flex;align-items:center;gap:12px;width:min(1100px,100%);margin-bottom:12px}
+.bar h2{margin:0;flex:1;text-align:left}
+.wrapc{width:min(1100px,100%)}
+#worldCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px}
+.wcard{flex-direction:column;align-items:stretch;padding:10px;border-radius:22px;background:var(--panel);color:#fff;box-shadow:0 6px 0 #120b2c;border:4px solid #ffffff2b;min-height:0}
+.wcard canvas{width:100%;height:auto;aspect-ratio:240/128;border-radius:14px;display:block}
+.wcard b{font-size:clamp(20px,3vw,26px);margin-top:6px}
+.wcard span{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;color:#e6defa}
+.wcard:active{box-shadow:0 3px 0 #120b2c}
+#lvGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.6vw,16px);width:min(720px,100%,calc((100vh - 120px) * 2.3))}
+.lv{flex-direction:column;aspect-ratio:1;min-height:0;padding:4px;border-radius:20px;background:#fff;gap:0}
+.lv b{font-size:clamp(24px,min(5vw,8vh),44px);line-height:1}
+.lv.boss{background:#f3e8ff;box-shadow:0 5px 0 #a78bfa}
+.lv.boss b::after{content:" boss";display:block;font-size:12px;letter-spacing:.5px;color:#7c3aed}
+.st{display:flex;gap:2px}
+.star{width:clamp(14px,2.4vw,22px);height:clamp(14px,2.4vw,22px);fill:#d7d0ee;stroke:#8f84b8;stroke-width:1.4}
+.star.on{fill:var(--y);stroke:#b07d00}
+.lock{width:30%;height:30%;fill:#8f84b8;stroke:#8f84b8}
+.wcard .star,.wcard .lock{width:20px;height:20px}
+#resStars{display:flex;justify-content:center;gap:10px;margin:8px 0}
+#resStars i{display:block;animation:starIn .45s backwards cubic-bezier(.3,1.6,.6,1)}
+#resStars i:nth-child(2){transform:translateY(-14px)}
+#resStars .star{width:clamp(50px,min(10vw,15vh),80px);height:clamp(50px,min(10vw,15vh),80px)}
+@keyframes starIn{from{transform:scale(0) rotate(-40deg)}}
+#resScore{font-size:clamp(32px,min(6vw,10vh),52px);font-weight:800;color:#fff;line-height:1}
+#resBest{color:var(--y);font-weight:800}
+#resNote{color:#e6defa;margin:4px 0 14px;min-height:1em}
+#tipBird{width:140px;height:140px;display:block;margin:0 auto}
+#tipText{max-width:380px;margin:0 auto 16px;color:#efe9ff;font-size:18px}
+#rotate{position:fixed;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top));z-index:9;background:#fff;color:var(--bg);border-radius:16px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:10px;font-weight:800;box-shadow:0 5px 0 #b7aee0;width:max-content;max-width:94vw}
+#rotate button{min-height:40px;padding:0 16px}
+#err{color:#fff;font-size:18px}
+@media (prefers-reduced-motion:reduce){.panel,#resStars i{animation:none}}
+</style></head><body>
+<div id="stage"><div id="board"><canvas id="cv" width="1200" height="640" aria-label="Game area: drag back anywhere to aim the slingshot, let go to launch, tap while a bird flies to use its power"></canvas>
+<div id="hudBtns" hidden><button id="bPause" aria-label="Pause"><svg class="ico" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button><button id="bRestart" aria-label="Restart level"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 1-6.6 4.7" fill="none" stroke-width="2.8" stroke-linecap="round"/><path d="M4 4v6h6z"/></svg></button></div>
+</div></div>
+
+<section id="sTitle" class="scr"><div class="panel">
+<h1>Angry Nerds</h1>
+<p class="tag">Fling cute birds. Squash the glitch bugs. 100 levels in 10 worlds.</p>
+<p id="err" hidden>The game engine couldn't load. Check your connection and reload the page.</p>
+<div class="row"><button id="bPlay" class="main"><svg class="ico" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>Play</button><button id="bSound" aria-pressed="true">Sound on</button></div>
+</div></section>
+
+<section id="sWorlds" class="scr" hidden><div class="wrapc">
+<div class="bar"><button id="bWorldsBack" aria-label="Back to title"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Pick a world</h2></div>
+<div id="worldCards"></div></div></section>
+
+<section id="sLevels" class="scr" hidden><div>
+<div class="bar"><button id="bLevelsBack" aria-label="Back to worlds"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="lvTitle">Schoolyard</h2></div>
+<div id="lvGrid"></div></div></section>
+
+<section id="sPause" class="scr" hidden><div class="panel">
+<h2>Paused</h2>
+<div class="row" style="margin-top:14px"><button id="bResume" class="main">Resume</button><button id="bPRestart">Restart</button><button id="bPLevels">Levels</button><button id="bPSound" aria-pressed="true">Sound on</button></div>
+</div></section>
+
+<section id="sResult" class="scr" hidden><div class="panel">
+<h2 id="resTitle">Level cleared!</h2>
+<div id="resStars"></div>
+<div id="resScore">0</div>
+<div id="resBest"></div>
+<p id="resNote"></p>
+<div class="row"><button id="bResLevels">Levels</button><button id="bRetry">Retry</button><button id="bNext" class="main">Next</button></div>
+</div></section>
+
+<section id="sTip" class="scr" hidden><div class="panel">
+<canvas id="tipBird" width="280" height="280"></canvas>
+<h2 id="tipName">Meet Lila!</h2>
+<p id="tipText"></p>
+<button id="bTipOk" class="main">Got it</button>
+</div></section>
+
+<div id="rotate" hidden>Turn your phone sideways for a bigger view<button id="bRotOk">OK</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script>if(!window.Matter){document.getElementById('err').hidden=false;document.getElementById('bPlay').disabled=true}</script>
+<script>
+/*CORE*/
+</script>
+<script>
+/*DRAW*/
+</script>
+<script>
+/*UI*/
+</script>
+</body></html>
