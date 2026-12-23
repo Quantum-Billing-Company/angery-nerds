@@ -126,10 +126,12 @@ var Draw = (function () {
     var key = tint + shade + k;
     if (cloudSprites[key]) return cloudSprites[key];
     var c = make(320, 150), saved = cx; cx = c.getContext('2d');
-    var puffs = [[60, 95, 42], [110, 72, 56], [175, 66, 62], [235, 86, 46], [150, 104, 44], [270, 104, 30], [40, 112, 26]];
+    var puffs = [[62, 92, 38], [112, 70, 52], [176, 62, 58], [236, 84, 44], [272, 102, 28], [44, 108, 24], [96, 106, 30], [150, 100, 36], [206, 104, 32], [250, 110, 22]];
     if (k % 2) puffs = puffs.map(function (p) { return [320 - p[0], p[1], p[2] * .9]; });
-    puffs.forEach(function (p) { var g = cx.createRadialGradient(p[0] - p[2] * .3, p[1] - p[2] * .45, p[2] * .2, p[0], p[1], p[2]); g.addColorStop(0, tint); g.addColorStop(1, shade); cx.fillStyle = g; circ(p[0], p[1], p[2]); cx.fill(); });
-    cx.fillStyle = shade; rr(30, 108, 260, 26, 13); cx.fill();
+    // one smooth silhouette: all puffs filled together, light on top and soft shade underneath
+    var g = cx.createLinearGradient(0, 10, 0, 140); g.addColorStop(0, tint); g.addColorStop(.55, tint); g.addColorStop(1, shade);
+    cx.fillStyle = g; cx.beginPath(); puffs.forEach(function (p) { cx.moveTo(p[0] + p[2], p[1]); cx.arc(p[0], p[1], p[2], 0, Math.PI * 2); }); cx.fill();
+    cx.fillStyle = 'rgba(255,255,255,.35)'; puffs.slice(0, 4).forEach(function (p) { cx.beginPath(); cx.ellipse(p[0] - p[2] * .2, p[1] - p[2] * .45, p[2] * .5, p[2] * .25, 0, 0, Math.PI * 2); cx.fill(); });
     cx = saved; cloudSprites[key] = c; return c;
   }
   var cloudSets = {};
