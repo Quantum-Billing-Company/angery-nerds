@@ -631,7 +631,25 @@ var Draw = (function () {
     }
     cx.restore();
   }
+  // soap bubble with a sleepy creature floating inside
+  function bubble(b) {
+    var x = b.position.x, y = b.position.y, R = b.r, t = tick + b.id * 13;
+    grump(x, y + Math.sin(t / 20) * 2, b.inner, grumpLook(b), 'grumpy', b.id, { tilt: Math.sin(t / 30) * .15 });
+    var wob = 1 + Math.sin(t / 9) * .03;
+    cx.save(); cx.translate(x, y); cx.scale(wob, 2 - wob);
+    var g = cx.createRadialGradient(-R * .3, -R * .35, R * .1, 0, 0, R);
+    g.addColorStop(0, 'rgba(255,255,255,.05)'); g.addColorStop(.75, 'rgba(200,230,255,.12)'); g.addColorStop(1, 'rgba(220,240,255,.45)');
+    cx.fillStyle = g; circ(0, 0, R); cx.fill();
+    var cols = ['rgba(255,120,200,.55)', 'rgba(255,220,120,.55)', 'rgba(120,230,200,.55)', 'rgba(120,170,255,.55)', 'rgba(200,140,255,.55)'];
+    cx.lineWidth = 2.5;
+    for (var i = 0; i < 5; i++) { var a0 = t / 40 + i * 1.26; cx.strokeStyle = cols[i]; cx.beginPath(); cx.arc(0, 0, R - 1, a0, a0 + 1.3); cx.stroke(); }
+    cx.strokeStyle = 'rgba(255,255,255,.6)'; cx.lineWidth = 1.2; circ(0, 0, R); cx.stroke();
+    cx.fillStyle = 'rgba(255,255,255,.85)'; cx.beginPath(); cx.ellipse(-R * .42, -R * .45, R * .2, R * .1, -.7, 0, Math.PI * 2); cx.fill();
+    circ(R * .45, R * .38, R * .07); cx.fill();
+    cx.restore();
+  }
   function bug(b) {
+    if (b.bubble) return bubble(b);
     var x = b.position.x, y = b.position.y, r = b.r;
     shadow(x, y, r);
     var mood = b.hurtT > 0 ? 'surprised' : 'grumpy';
@@ -641,7 +659,7 @@ var Draw = (function () {
   // a creature that a bird cheered up: it smiles, waves and floats off with hearts
   var happies = [];
   function happy(b) {
-    happies.push({ x: b.position.x, y: b.position.y, r: b.r, look: grumpLook(b), id: b.id, boss: b.boss, t: 0 });
+    happies.push({ x: b.position.x, y: b.position.y, r: b.bubble ? b.inner : b.r, look: grumpLook(b), id: b.id, boss: b.boss, t: 0 });
   }
   function heart(x, y, s, col) {
     cx.fillStyle = col; cx.beginPath(); cx.moveTo(x, y + s * .35);

@@ -409,6 +409,16 @@ var Core = (function (M) {
     lv.birds = list;
   }
   for (var gw = 3; gw < 10; gw++) for (var gn = 0; gn < 10; gn++) { var gl = makeLevel(gw, gn); gl.init(); LEVELS.push(gl); }
+  // Three levels in each world get a creature floating in a soap bubble, and one more bird for it
+  LEVELS.forEach(function (l, i) {
+    if ([2, 5, 8].indexOf(i % 10) < 0) return;
+    var base = l.build;
+    l.build = function (b) {
+      base.call(this, b);
+      b.bubble(512 + (i * 37) % 60, 500, 170 + (i * 53) % 60, 400 + (i * 29) % 120, (i * .37) % 1, i % 2 ? 's' : 'm');
+    };
+    l.birds = l.birds.concat(['sky']);
+  });
   LEVELS.forEach(function (l, i) { l.world = Math.floor(i / 10); l.n = i % 10 + 1; l.id = i; });
 
   // ---------- builder ----------
@@ -451,6 +461,13 @@ var Core = (function (M) {
       plat: function (x, yTop, wd, ht) {
         var b = Bodies.rectangle(x, yTop + ht / 2, wd, ht, { isStatic: true, label: 'plat', friction: .9 });
         b.w = wd; b.h = ht; b.shape = 'rect'; b.mat = 'plat'; sim.statics.push(b); return add(b);
+      },
+      // a creature in a soap bubble that drifts smoothly up and down; any bird or flying block pops it
+      bubble: function (x, yLow, yHigh, period, phase, kind) {
+        var R = 32, b = Bodies.circle(x, yLow, R, { isStatic: true, isSensor: true, label: 'bug' });
+        b.kind = kind; b.r = R; b.inner = BUGS[kind].r * .95; b.bubble = true; b.hp = b.hp0 = 1;
+        b.path = { x: x, low: yLow, high: yHigh, period: period, phase: phase };
+        sim.bugs.push(b); return add(b);
       },
       bug: function (x, yb, kind) {
         var k = BUGS[kind];
@@ -509,6 +526,13 @@ var Core = (function (M) {
     var all = Composite.allBodies(this.eng.world);
     for (var i = 0; i < all.length; i++) if (!all[i].isStatic && all[i].isSleeping) Sleeping.set(all[i], false);
   };
+  P.moveBubbles = function () {
+    for (var i = 0; i < this.bugs.length; i++) {
+      var b = this.bugs[i]; if (!b.bubble || b.dead) continue;
+      var p = b.path, k = (this.frame / p.period + p.phase) % 1, ease = .5 - .5 * Math.cos(k * Math.PI * 2);
+      Body.setPosition(b, { x: p.x + Math.sin(this.frame / 45 + p.phase * 6) * 14, y: p.low - (p.low - p.high) * ease });
+    }
+  };
   P.alive = function () { var n = 0; for (var i = 0; i < this.bugs.length; i++) if (!this.bugs[i].dead) n++; return n; };
   P.boss = function () { for (var i = 0; i < this.bugs.length; i++) if (this.bugs[i].boss) return this.bugs[i]; return null; };
 
@@ -518,6 +542,11 @@ var Core = (function (M) {
     for (var i = 0; i < pairs.length; i++) {
       var p = pairs[i], a = p.bodyA.parent || p.bodyA, b = p.bodyB.parent || p.bodyB;
       if (a.dead || b.dead) continue;
+      if (a.bubble || b.bubble) {
+        var bub = a.bubble ? a : b, oth = a.bubble ? b : a;
+        if (oth.label === 'bird' || (oth.label === 'block' && Body.getSpeed(oth) > 1.5)) this.kill(bub);
+        continue;
+      }
       var va = vel(a), vb = vel(b), n = p.collision.normal;
       var vn = Math.abs((va.x - vb.x) * n.x + (va.y - vb.y) * n.y);
       var ma = a.isStatic ? 0 : a.mass, mb = b.isStatic ? 0 : b.mass;
@@ -570,6 +599,7 @@ var Core = (function (M) {
       var b = list[i]; if (b.dead) continue;
       var dx = b.position.x - x, dy = b.position.y - y, d = Math.sqrt(dx * dx + dy * dy);
       if (d >= R) continue;
+      if (b.bubble) { s.kill(b); continue; }
       var f = 1 - d / R, ux = d > 1 ? dx / d : 0, uy = d > 1 ? dy / d : -1;
       Sleeping.set(b, false);
       var k = power * f * 2 / Math.sqrt(Math.max(b.mass, .5));
@@ -650,6 +680,7 @@ var Core = (function (M) {
     var s = this;
     s.frame++;
     if (s.shake > 0) s.shake *= .88;
+    s.moveBubbles();
     s.physics();
     var i, b;
     for (i = 0; i < s.bugs.length; i++) {
@@ -691,7 +722,7 @@ var Core = (function (M) {
       var calm = true, list = s.blocks.concat(s.bugs);
       for (i = 0; i < list.length && calm; i++) {
         b = list[i];
-        if (b.dead || b.isSleeping) continue;
+        if (b.dead || b.isSleeping || b.bubble) continue;
         if (Body.getSpeed(b) > .25 || Math.abs(Body.getAngularVelocity(b)) > .02) calm = false;
       }
       s.calmT = calm ? s.calmT + 1 : 0;

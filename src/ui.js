@@ -71,6 +71,7 @@
     split: function () { if (!ok('split')) return; [800, 1050, 1300].forEach(function (f, i) { tone(f, .09, 'sine', .18, f * 1.4, i * .05); }); },
     dash: function () { if (!ok('dash')) return; noise(.35, .3, 'bandpass', 700, 3500, 3); tone(220, .3, 'sawtooth', .08, 880); },
     boom: function () { if (!ok('boom', .08)) return; noise(.8, .7, 'lowpass', 1400, 90); tone(95, .7, 'sine', .45, 35); noise(.15, .3, 'highpass', 2000); },
+    pop: function () { if (!ok('pop', .05)) return; tone(1600, .06, 'sine', .2, 500); noise(.05, .15, 'highpass', 3000); },
     fizz: function () { if (!ok('fizz', .1)) return; noise(.08, .06, 'highpass', 5000); },
     poof: function () { if (ok('poof', .1)) noise(.2, .12, 'bandpass', 1600, 700, 1); },
     star: function (n) { if (!save.sound || !AC) return; var f = [784, 988, 1319][n]; tone(f, .5, 'sine', .25); tone(f * 2, .3, 'sine', .08); },
@@ -120,6 +121,7 @@
     },
     kill: function (d) {
       var b = d.b, p = b.position;
+      if (b.bubble) { Draw.burst(p.x, p.y, 'rgba(220,240,255,.9)', 16, 'sq', 5); Draw.burst(p.x, p.y, 'rgba(255,180,230,.8)', 8, 'sq', 4); SFX.pop(); }
       if (!d.fell) { Draw.happy(b); Draw.burst(p.x, p.y, '#fff3b0', b.boss ? 24 : 12, 'sq', b.boss ? 9 : 6); Draw.burst(p.x, p.y, '#ffb3d1', b.boss ? 16 : 8, 'feather', 5); }
       Draw.pop(p.x, Math.min(p.y, H - 40) - b.r - 30, (b.boss ? '25,000' : '5,000'), '#ffd23f', b.boss);
       SFX.squash(b.boss);
