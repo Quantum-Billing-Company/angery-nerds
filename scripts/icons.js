@@ -44,8 +44,8 @@ if (fs.existsSync(res)) {
     const bg = g.createRadialGradient(w / 2, h * .42, 10, w / 2, h / 2, Math.max(w, h) * .7); bg.addColorStop(0, '#3b2a8a'); bg.addColorStop(1, '#1d1440');
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
     g.save(); g.translate(w / 2 - m * .3, h * .42 - m * .3); ctx.Draw.portrait(g, 'sky', m * .6); g.restore();
-    g.font = `800 ${Math.round(m * .12)}px sans-serif`; g.textAlign = 'center'; g.fillStyle = '#e8452c'; g.fillText('Angry Nerds', w / 2 + m * .008, h * .42 + m * .36 + m * .008);
-    g.fillStyle = '#ffd23f'; g.fillText('Angry Nerds', w / 2, h * .42 + m * .36);
+    g.font = `800 ${Math.round(m * .12)}px sans-serif`; g.textAlign = 'center'; g.fillStyle = '#e8452c'; g.fillText('Happy Birds', w / 2 + m * .008, h * .42 + m * .36 + m * .008);
+    g.fillStyle = '#ffd23f'; g.fillText('Happy Birds', w / 2, h * .42 + m * .36);
     fs.writeFileSync(path.join(res, d, 'splash.png'), c.toBuffer('image/png'));
   }
 }

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Angry Nerds</string>
-    <string name="title_activity_main">Angry Nerds</string>
+    <string name="app_name">Happy Birds</string>
+    <string name="title_activity_main">Happy Birds</string>
     <string name="package_name">com.quantumbilling.angrynerds</string>
     <string name="custom_url_scheme">com.quantumbilling.angrynerds</string>
 </resources>

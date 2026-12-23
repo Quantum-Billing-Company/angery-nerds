@@ -1,7 +1,7 @@
 {
   "name": "angry-nerds",
   "version": "1.0.0",
-  "description": "Angry Nerds: a slingshot physics game with cute birds and 100 levels.",
+  "description": "Happy Birds: a slingshot physics game with cute birds and 100 levels.",
   "author": "Quantum Billing Company",
   "license": "UNLICENSED",
   "private": true,
@@ -30,7 +30,7 @@
   },
   "build": {
     "appId": "com.quantumbilling.angrynerds",
-    "productName": "Angry Nerds",
+    "productName": "Happy Birds",
     "directories": {
       "output": "release"
     },

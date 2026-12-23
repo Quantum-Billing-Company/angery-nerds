@@ -1,4 +1,4 @@
-// Angry Nerds UI: screens, input, sound, saved progress and the game loop.
+// Happy Birds UI: screens, input, sound, saved progress and the game loop.
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -234,7 +234,7 @@
     if (screen !== 'game' || sim !== s) return;
     showOnly('sResult');
     var last = s.index === LEVELS.length - 1;
-    $('resTitle').textContent = won ? (last ? 'You beat Angry Nerds!' : (s.lv.boss ? 'The boss is happy!' : 'Level cleared!')) : 'The grumps are still grumpy';
+    $('resTitle').textContent = won ? (last ? 'You beat Happy Birds!' : (s.lv.boss ? 'The boss is happy!' : 'Level cleared!')) : 'The grumps are still grumpy';
     $('resStars').innerHTML = [0, 1, 2].map(function (k) { return '<i class="big' + (won && k < s.stars ? ' on' : '') + '" style="animation-delay:' + (k * .35 + .2) + 's">' + starSvg(won && k < s.stars) + '</i>'; }).join('');
     $('resScore').textContent = s.score.toLocaleString('en-US');
     $('resBest').textContent = newBest ? 'New best score!' : 'Best ' + (save.best[s.index] || 0).toLocaleString('en-US');

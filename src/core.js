@@ -1,4 +1,4 @@
-// Angry Nerds core: physics, rules and the 30 levels.
+// Happy Birds core: physics, rules and the 30 levels.
 // No DOM in this file, so the same code runs in the browser and in the Node test runner.
 var Core = (function (M) {
   'use strict';

@@ -5,7 +5,7 @@ const path = require('path');
 function createWindow() {
   const win = new BrowserWindow({
     width: 1280, height: 720, minWidth: 640, minHeight: 360,
-    backgroundColor: '#1d1440', title: 'Angry Nerds',
+    backgroundColor: '#1d1440', title: 'Happy Birds',
     icon: path.join(__dirname, '..', 'resources', 'icon.png'),
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }

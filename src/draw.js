@@ -1,4 +1,4 @@
-// Angry Nerds drawing: backgrounds, birds, bugs, blocks, effects and the in-canvas HUD.
+// Happy Birds drawing: backgrounds, birds, bugs, blocks, effects and the in-canvas HUD.
 // Works on any 2D canvas context in the game's 1200x640 world units.
 var Draw = (function () {
   'use strict';
