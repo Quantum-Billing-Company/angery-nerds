@@ -529,64 +529,141 @@ var Draw = (function () {
     cx.quadraticCurveTo(x, y, x - r, y); cx.quadraticCurveTo(x, y, x, y - r); cx.fill();
   }
 
-  // ================= bugs =================
-  function bug(b) {
-    var x = b.position.x, y = b.position.y, r = b.r, wob = Math.sin(tick / 8 + b.id) * .15;
-    shadow(x, y, r);
-    cx.save(); cx.translate(x, y); cx.rotate(b.angle);
-    if (b.boss) {
-      var jit = (tick + b.id) % 50 < 4 ? 4 : 0;
-      if (jit) { cx.globalAlpha = .4; cx.save(); cx.translate(-jit, 0); bugBody(r, wob, '#ff2d55', b); cx.restore(); cx.save(); cx.translate(jit, 0); bugBody(r, wob, '#22d3ee', b); cx.restore(); cx.globalAlpha = 1; }
+  // ================= grumps (the cute creatures to cheer up) =================
+  // Round fluffy creatures with big eyes. They look grumpy until a bird reaches them,
+  // then they smile and float away happy.
+  var GRUMP = {
+    s:    { body: ['#ffd1e3', '#ff8fb8'], dark: '#c2416f', top: 'sprout' },
+    m:    { body: ['#e4dcff', '#a78bfa'], dark: '#6d4fc2', top: 'sprout' },
+    l:    { body: ['#ffe2bf', '#ffaa5c'], dark: '#c0661f', top: 'tuft' },
+    h:    { body: ['#d6f5ff', '#5fb8e8'], dark: '#2b78a8', top: 'acorn' },
+    boss: { body: ['#e9d5ff', '#9b5de5'], dark: '#5b2a99', top: 'crown' }
+  };
+  var GOL = '#3b1f4a';
+  function grumpLook(b) { return GRUMP[b.boss ? 'boss' : (b.kind || 'm')] || GRUMP.m; }
+  // mood: 'grumpy' | 'surprised' | 'happy'
+  function grump(x, y, r, look, mood, seed, opts) {
+    opts = opts || {};
+    var t = tick + seed * 17, bob = Math.sin(t / 14), sq = mood === 'happy' ? .08 * Math.sin(t / 4) : .05 * bob;
+    cx.save(); cx.translate(x, y); cx.rotate(opts.tilt || 0); cx.scale(1 + sq, 1 - sq);
+    cx.lineJoin = 'round'; cx.lineCap = 'round';
+    // feet
+    cx.fillStyle = look.body[1]; cx.strokeStyle = GOL; cx.lineWidth = 2;
+    [-1, 1].forEach(function (s) { cx.beginPath(); cx.ellipse(s * r * .42, r * .88, r * .26, r * .15, 0, 0, Math.PI * 2); cx.fill(); cx.stroke(); });
+    // little arms; raised and waving when happy
+    function arms() {
+      var wave = mood === 'happy' ? -1 + Math.sin(t / 3) * .35 : .25 + bob * .08;
+      [-1, 1].forEach(function (s) {
+        cx.save(); cx.translate(s * r * .88, r * (mood === 'happy' ? 0 : .15)); cx.rotate(s * wave);
+        cx.beginPath(); cx.ellipse(s * r * .14, 0, r * .22, r * .13, 0, 0, Math.PI * 2); cx.fillStyle = look.body[1]; cx.fill(); cx.strokeStyle = GOL; cx.lineWidth = 2; cx.stroke(); cx.restore();
+      });
     }
-    bugBody(r, wob, null, b);
+    if (mood !== 'happy') arms();
+    // fluffy body
+    var g = cx.createRadialGradient(-r * .35, -r * .45, r * .1, 0, 0, r * 1.05);
+    g.addColorStop(0, look.body[0]); g.addColorStop(1, look.body[1]); cx.fillStyle = g;
+    cx.beginPath();
+    for (var i = 0; i <= 60; i++) { var a = i / 60 * Math.PI * 2, rr2 = r * (1 + .022 * Math.sin(a * 7 + t / 20)); cx.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2 * .97); }
+    cx.closePath(); cx.fill(); cx.strokeStyle = GOL; cx.lineWidth = Math.max(2, r / 11); cx.stroke();
+    if (mood === 'happy') arms();
+    cx.fillStyle = 'rgba(255,255,255,.5)'; cx.beginPath(); cx.ellipse(-r * .42, -r * .5, r * .2, r * .1, -.6, 0, Math.PI * 2); cx.fill();
+    // top decoration
+    if (look.top === 'sprout') {
+      var sw = Math.sin(t / 12) * .25;
+      cx.save(); cx.translate(0, -r * .95); cx.rotate(sw);
+      cx.strokeStyle = '#2f8f4e'; cx.lineWidth = Math.max(2, r / 10); cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(0, -r * .35); cx.stroke();
+      cx.fillStyle = '#4ade80'; cx.strokeStyle = '#1f6b3a'; cx.lineWidth = 1.5;
+      cx.beginPath(); cx.ellipse(-r * .2, -r * .4, r * .22, r * .1, -.5, 0, Math.PI * 2); cx.fill(); cx.stroke();
+      cx.beginPath(); cx.ellipse(r * .2, -r * .42, r * .22, r * .1, .5, 0, Math.PI * 2); cx.fill(); cx.stroke();
+      cx.restore();
+    } else if (look.top === 'tuft') {
+      cx.fillStyle = look.body[1]; cx.strokeStyle = GOL; cx.lineWidth = 2;
+      [[-.3, -.4], [0, 0], [.3, .4]].forEach(function (f) { cx.save(); cx.translate(f[0] * r * .5, -r * .92); cx.rotate(f[1] + Math.sin(t / 10) * .1); cx.beginPath(); cx.ellipse(0, -r * .16, r * .09, r * .2, 0, 0, Math.PI * 2); cx.fill(); cx.stroke(); cx.restore(); });
+    } else if (look.top === 'acorn') {
+      cx.fillStyle = '#a16207'; cx.strokeStyle = '#5b3a0a'; cx.lineWidth = 2.5;
+      cx.beginPath(); cx.ellipse(0, -r * .62, r * .82, r * .42, 0, Math.PI, 0); cx.closePath(); cx.fill(); cx.stroke();
+      cx.strokeStyle = 'rgba(91,58,10,.6)'; cx.lineWidth = 1.5;
+      for (var k = -2; k <= 2; k++) { cx.beginPath(); cx.moveTo(k * r * .28 - r * .1, -r * .66); cx.lineTo(k * r * .28 + r * .1, -r * .9); cx.stroke(); }
+      cx.fillStyle = '#5b3a0a'; cx.fillRect(-r * .06, -r * 1.15, r * .12, r * .14);
+      if (opts.dmg > .3) { cx.strokeStyle = '#000'; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(-r * .4, -r * .9); cx.lineTo(-r * .15, -r * .7); cx.lineTo(-r * .3, -r * .62); cx.stroke(); }
+    } else if (look.top === 'crown') {
+      cx.fillStyle = '#facc15'; cx.strokeStyle = '#78350f'; cx.lineWidth = 2.5; cx.beginPath();
+      cx.moveTo(-r * .5, -r * .82); cx.lineTo(-r * .58, -r * 1.3); cx.lineTo(-r * .27, -r * 1.05); cx.lineTo(0, -r * 1.42);
+      cx.lineTo(r * .27, -r * 1.05); cx.lineTo(r * .58, -r * 1.3); cx.lineTo(r * .5, -r * .82); cx.closePath(); cx.fill(); cx.stroke();
+      cx.fillStyle = '#22d3ee'; circ(0, -r * 1.02, r * .08); cx.fill(); cx.fillStyle = '#f43f5e'; circ(-r * .38, -r * .95, r * .06); cx.fill(); circ(r * .38, -r * .95, r * .06); cx.fill();
+    }
+    // cheeks
+    cx.fillStyle = mood === 'happy' ? 'rgba(255,90,140,.55)' : 'rgba(255,110,150,.35)';
+    [-1, 1].forEach(function (s) { cx.beginPath(); cx.ellipse(s * r * .55, r * .22, r * .16, r * .1, 0, 0, Math.PI * 2); cx.fill(); });
+    // eyes: big and glossy, looking toward the slingshot
+    var er = r * .3, ey = -r * .1, look2 = opts.lookX || -1, blink = mood === 'grumpy' && (t % 180) < 6;
+    [-1, 1].forEach(function (s) {
+      var ex = s * r * .35;
+      if (mood === 'happy') {
+        cx.strokeStyle = GOL; cx.lineWidth = Math.max(2.5, r / 7); cx.beginPath(); cx.arc(ex, ey + er * .3, er * .7, Math.PI * 1.1, Math.PI * 1.9); cx.stroke(); return;
+      }
+      if (blink) { cx.strokeStyle = GOL; cx.lineWidth = Math.max(2, r / 9); cx.beginPath(); cx.moveTo(ex - er * .7, ey); cx.lineTo(ex + er * .7, ey); cx.stroke(); return; }
+      var big = mood === 'surprised' ? 1.15 : 1;
+      cx.fillStyle = '#fff'; cx.beginPath(); cx.ellipse(ex, ey, er * big, er * 1.12 * big, 0, 0, Math.PI * 2); cx.fill();
+      cx.strokeStyle = GOL; cx.lineWidth = Math.max(1.5, r / 12); cx.stroke();
+      var px = ex + look2 * er * .22, py = ey + er * .12;
+      cx.fillStyle = '#2a1640'; cx.beginPath(); cx.ellipse(px, py, er * .62 * big, er * .7 * big, 0, 0, Math.PI * 2); cx.fill();
+      cx.fillStyle = '#5b3a8a'; cx.beginPath(); cx.ellipse(px, py + er * .25, er * .4, er * .3, 0, 0, Math.PI * 2); cx.fill();
+      cx.fillStyle = '#fff'; circ(px - er * .22, py - er * .28, er * .24); cx.fill(); circ(px + er * .22, py + er * .22, er * .1); cx.fill();
+      // grumpy: a heavy upper lid and a tilted brow
+      if (mood === 'grumpy') {
+        cx.save(); cx.beginPath(); cx.ellipse(ex, ey, er * 1.05, er * 1.17, 0, 0, Math.PI * 2); cx.clip();
+        cx.fillStyle = look.body[1]; cx.beginPath(); cx.moveTo(ex - er * 1.2, ey - er * 1.3); cx.lineTo(ex + er * 1.2, ey - er * 1.3);
+        cx.lineTo(ex + er * 1.2, ey - er * (s > 0 ? .55 : .2)); cx.lineTo(ex - er * 1.2, ey - er * (s > 0 ? .2 : .55)); cx.fill();
+        cx.restore();
+        cx.strokeStyle = GOL; cx.lineWidth = Math.max(2, r / 8); cx.beginPath();
+        cx.moveTo(ex - er * .9 * s, ey - er * (opts.boss ? 1.25 : 1.05)); cx.lineTo(ex + er * .7 * s, ey - er * (opts.boss ? .8 : .78)); cx.stroke();
+      }
+    });
+    // mouth
+    cx.strokeStyle = GOL; cx.lineWidth = Math.max(2, r / 9);
+    if (mood === 'happy') {
+      cx.fillStyle = '#7a2340'; cx.beginPath(); cx.moveTo(-r * .26, r * .28); cx.quadraticCurveTo(0, r * .72, r * .26, r * .28); cx.closePath(); cx.fill(); cx.stroke();
+      cx.fillStyle = '#ff8fb8'; cx.beginPath(); cx.ellipse(0, r * .48, r * .12, r * .07, 0, 0, Math.PI * 2); cx.fill();
+    } else if (mood === 'surprised') {
+      cx.fillStyle = '#7a2340'; cx.beginPath(); cx.ellipse(0, r * .42, r * .1, r * .13, 0, 0, Math.PI * 2); cx.fill(); cx.stroke();
+    } else {
+      cx.beginPath(); cx.moveTo(-r * .18, r * .45); cx.quadraticCurveTo(0, r * .3, r * .18, r * .45); cx.stroke();
+    }
     cx.restore();
   }
-  function bugBody(r, wob, tint, b) {
-    var gl = cx.createRadialGradient(0, 0, r * .6, 0, 0, r * 1.6);
-    gl.addColorStop(0, 'rgba(168,85,247,.35)'); gl.addColorStop(1, 'rgba(168,85,247,0)');
-    cx.fillStyle = gl; circ(0, 0, r * 1.6); cx.fill();
-    cx.strokeStyle = '#3b0764'; cx.lineWidth = Math.max(3, r / 7); cx.lineCap = 'round';
-    for (var sd = -1; sd <= 1; sd += 2) for (var k = 0; k < 3; k++) {
-      cx.beginPath(); cx.moveTo(sd * r * .6, r * .2 + (k - 1) * r * .22);
-      cx.lineTo(sd * (r + r * .45), r * .2 + (k - 1) * r * .38 + Math.sin(tick / 5 + k) * 2); cx.stroke();
-    }
-    if (!b.helmet) {
-      cx.save(); cx.rotate(wob); cx.beginPath();
-      cx.moveTo(-r * .3, -r + 3); cx.quadraticCurveTo(-r * .5, -r * 1.45, -r * .8, -r * 1.65);
-      cx.moveTo(r * .3, -r + 3); cx.quadraticCurveTo(r * .5, -r * 1.45, r * .8, -r * 1.65); cx.stroke();
-      cx.fillStyle = '#a3e635'; circ(-r * .8, -r * 1.65, r * .22); cx.fill(); circ(r * .8, -r * 1.65, r * .22); cx.fill();
-      cx.restore();
-    }
-    var sh = cx.createRadialGradient(-r * .3, -r * .4, 2, 0, 0, r);
-    sh.addColorStop(0, tint || '#c4a1ff'); sh.addColorStop(1, tint || '#6d28d9');
-    cx.fillStyle = sh; circ(0, 0, r); cx.fill(); cx.strokeStyle = '#3b0764'; cx.lineWidth = 3; cx.stroke();
-    if (tint) return;
-    cx.strokeStyle = 'rgba(59,7,100,.55)'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(0, -r * .1); cx.lineTo(0, r); cx.stroke();
-    // pixel eyes
-    var angry = b.hurtT > 0;
-    cx.fillStyle = angry ? '#fda4af' : '#bef264';
-    cx.fillRect(-r * .42, -r * .5, r * .26, r * .26); cx.fillRect(r * .18, -r * .5, r * .26, r * .26);
-    cx.fillStyle = '#111'; cx.fillRect(-r * .34, -r * .42, r * .1, r * .1); cx.fillRect(r * .26, -r * .42, r * .1, r * .1);
-    if (b.boss || angry) { cx.strokeStyle = '#111'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(-r * .5, -r * .66); cx.lineTo(-r * .14, -r * .52); cx.moveTo(r * .5, -r * .66); cx.lineTo(r * .14, -r * .52); cx.stroke(); }
-    cx.strokeStyle = '#111'; cx.lineWidth = 2; cx.beginPath();
-    cx.moveTo(-r * .4, r * .15); cx.lineTo(-r * .2, r * .28); cx.lineTo(0, r * .15); cx.lineTo(r * .2, r * .28); cx.lineTo(r * .4, r * .15); cx.stroke();
-    cx.fillStyle = '#fff'; cx.font = '800 ' + Math.round(r * .42) + 'px monospace'; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic';
-    cx.fillText(b.boss ? 'ERROR' : '404', 0, r * .72);
-    if (b.helmet) {
-      var dmg = 1 - b.hp / b.hp0;
-      cx.fillStyle = '#facc15'; cx.beginPath(); cx.arc(0, -r * .35, r * .95, Math.PI * 1.04, Math.PI * 1.96); cx.closePath(); cx.fill();
-      cx.strokeStyle = '#78350f'; cx.lineWidth = 2.5; cx.stroke();
-      cx.fillStyle = '#eab308'; rr(-r * 1.1, -r * .45, r * 2.2, r * .22, 3); cx.fill(); cx.stroke();
-      cx.fillStyle = '#fde68a'; rr(-r * .12, -r * 1.28, r * .24, r * .8, 3); cx.fill();
-      if (dmg > .3) { cx.strokeStyle = '#000'; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(-r * .4, -r * 1.1); cx.lineTo(-r * .15, -r * .8); cx.lineTo(-r * .3, -r * .55); cx.stroke(); }
-    }
-    if (b.boss) {
-      cx.fillStyle = '#facc15'; cx.strokeStyle = '#78350f'; cx.lineWidth = 2.5; cx.beginPath();
-      cx.moveTo(-r * .55, -r * .85); cx.lineTo(-r * .62, -r * 1.35); cx.lineTo(-r * .3, -r * 1.08); cx.lineTo(0, -r * 1.45);
-      cx.lineTo(r * .3, -r * 1.08); cx.lineTo(r * .62, -r * 1.35); cx.lineTo(r * .55, -r * .85); cx.closePath(); cx.fill(); cx.stroke();
-      cx.fillStyle = '#22d3ee'; circ(0, -r * 1.05, r * .09); cx.fill(); cx.fillStyle = '#f43f5e'; circ(-r * .42, -r * .98, r * .07); cx.fill(); circ(r * .42, -r * .98, r * .07); cx.fill();
-    }
-    if (b.hurtT > 0) { cx.fillStyle = 'rgba(255,255,255,' + (b.hurtT / 24) + ')'; circ(0, 0, r); cx.fill(); }
+  function bug(b) {
+    var x = b.position.x, y = b.position.y, r = b.r;
+    shadow(x, y, r);
+    var mood = b.hurtT > 0 ? 'surprised' : 'grumpy';
+    var tilt = Math.max(-.5, Math.min(.5, Math.sin(b.angle) * .5));
+    grump(x, y, r, grumpLook(b), mood, b.id, { tilt: tilt, boss: b.boss, dmg: b.hp0 ? 1 - b.hp / b.hp0 : 0, lookX: -1 });
+  }
+  // a creature that a bird cheered up: it smiles, waves and floats off with hearts
+  var happies = [];
+  function happy(b) {
+    happies.push({ x: b.position.x, y: b.position.y, r: b.r, look: grumpLook(b), id: b.id, boss: b.boss, t: 0 });
+  }
+  function heart(x, y, s, col) {
+    cx.fillStyle = col; cx.beginPath(); cx.moveTo(x, y + s * .35);
+    cx.bezierCurveTo(x - s, y - s * .35, x - s * .45, y - s * 1.05, x, y - s * .45);
+    cx.bezierCurveTo(x + s * .45, y - s * 1.05, x + s, y - s * .35, x, y + s * .35); cx.fill();
+  }
+  function drawHappies() {
+    happies = happies.filter(function (h) { return h.t < 90; });
+    happies.forEach(function (h) {
+      h.t++;
+      var up = h.t < 14 ? -Math.sin(h.t / 14 * Math.PI) * 18 : -(h.t - 14) * 1.6;
+      var a = h.t < 60 ? 1 : 1 - (h.t - 60) / 30;
+      cx.globalAlpha = Math.max(0, a);
+      var hx = h.x + Math.sin(h.t / 8) * 6, hy = h.y + up;
+      grump(hx, hy, h.r, h.look, 'happy', h.id, { boss: h.boss });
+      for (var i = 0; i < 3; i++) {
+        var k = (h.t + i * 20) % 60;
+        heart(hx + (i - 1) * h.r * .9 + Math.sin(k / 6 + i) * 5, hy - h.r - k * .9, 7 + h.r * .2, ['#ff5c8a', '#ff8fb8', '#ffb3c6'][i]);
+      }
+      cx.globalAlpha = 1;
+    });
   }
 
   // ================= blocks =================
@@ -783,6 +860,7 @@ var Draw = (function () {
       var k2 = wait[i], R = v.BIRDS[k2].r * .72, wx = 140 - i * gap, wy = G - R + Math.min(0, Math.sin(tick / 12 + i * 1.7) * 7);
       shadow(wx, G - 2, R); bird(wx, wy, 0, k2, R, { mood: 'idle', seed: i + 5 });
     }
+    drawHappies();
     drawFx();
     if (fx.flash > 0) { cx.fillStyle = 'rgba(255,255,255,' + fx.flash + ')'; cx.fillRect(-20, -20, W + 40, H + 40); fx.flash -= .05; }
     ctx.restore();
@@ -839,13 +917,14 @@ var Draw = (function () {
       var R = [24, 21, 22, 26][i], x = 330 + i * 70, hop = Math.max(0, Math.sin(tick / 14 + i * 1.3)) * 26;
       shadow(x, G - 2, R); bird(x, G - R - hop, 0, k, R, { mood: hop > 10 ? 'fly' : 'idle', seed: i });
     });
-    var fake = function (x, y, r, id, boss) { return { position: { x: x, y: y + Math.sin(tick / 20 + id) * 3 }, r: r, angle: 0, id: id, hp: 1, hp0: 1, boss: boss }; };
+    var fake = function (x, y, r, id, boss, kind) { return { position: { x: x, y: y }, r: r, angle: 0, id: id, hp: 1, hp0: 1, boss: boss, kind: kind || 'm' }; };
     cx.save(); cx.globalAlpha = 1;
     block({ mat: 'wood', shape: 'rect', w: 20, h: 90, position: { x: 900, y: G - 45 }, angle: 0, hp: 1, hp0: 1, id: 1 });
     block({ mat: 'wood', shape: 'rect', w: 20, h: 90, position: { x: 1020, y: G - 45 }, angle: 0, hp: 1, hp0: 1, id: 2 });
     block({ mat: 'book', shape: 'rect', w: 150, h: 20, position: { x: 960, y: G - 100 }, angle: 0, hp: 1, hp0: 1, id: 3 });
-    bug(fake(960, G - 20, 20, 3));
+    bug(fake(960, G - 20, 20, 3, false, 's'));
     bug(fake(960, G - 156, 46, 9, true));
+    bug(fake(1080, G - 26, 26, 5, false, 'l'));
     cx.restore();
   }
   // a single bird portrait for menus and tips
@@ -864,9 +943,9 @@ var Draw = (function () {
   }
 
   function trailPush(b) { fx.trail.push({ x: b.position.x, y: b.position.y, r: 3 + (fx.trail.length % 3 === 0 ? 1.5 : 0) }); if (fx.trail.length > 70) fx.trail.shift(); }
-  function resetFx() { fx.parts = []; fx.pops = []; fx.rings = []; fx.trail = []; fx.flash = 0; }
+  function resetFx() { fx.parts = []; fx.pops = []; fx.rings = []; fx.trail = []; fx.flash = 0; happies = []; }
 
   function clearCache() { cache = { key: '' }; }
-  return { init: init, frame: frame, clearCache: clearCache, portrait: portrait, thumb: thumb, burst: burst, pop: pop, ring: ring, trailPush: trailPush,
+  return { init: init, frame: frame, clearCache: clearCache, happy: happy, heart: heart, grump: function (c, x, y, r, kind, mood) { cx = c; grump(x, y, r, GRUMP[kind], mood, 1, { boss: kind === 'boss' }); }, portrait: portrait, thumb: thumb, burst: burst, pop: pop, ring: ring, trailPush: trailPush,
     resetFx: resetFx, LOOKS: LOOKS, WORLDS: WORLDS, fx: fx, MCOL: MCOL };
 })();

@@ -63,10 +63,11 @@
     },
     squash: function (boss) {
       if (!ok('squash', .05)) return;
-      tone(boss ? 300 : 700, .25, 'square', .12, boss ? 60 : 110); tone(1400, .05, 'square', .06, 2400, .02); noise(.12, .2, 'bandpass', 900, 300, 2);
-      tone(880, .06, 'sine', .1, 1760, .12);
+      var base = boss ? 392 : 660;
+      [1, 1.25, 1.5, 2].forEach(function (k, i) { tone(base * k, .16, 'triangle', .14, base * k * 1.02, i * .06); });
+      tone(base * 3, .25, 'sine', .06, null, .24);
     },
-    ouch: function (boss) { if (!ok('ouch', boss ? .25 : .15)) return; if (boss) { tone(110, .35, 'sawtooth', .12, 70); tone(90, .3, 'square', .06, 60, .05); } else tone(520, .1, 'square', .06, 300); },
+    ouch: function (boss) { if (!ok('ouch', boss ? .25 : .15)) return; if (boss) { tone(260, .2, 'triangle', .14, 180); tone(200, .2, 'sine', .1, 150, .08); } else tone(900, .12, 'sine', .1, 1400); },
     split: function () { if (!ok('split')) return; [800, 1050, 1300].forEach(function (f, i) { tone(f, .09, 'sine', .18, f * 1.4, i * .05); }); },
     dash: function () { if (!ok('dash')) return; noise(.35, .3, 'bandpass', 700, 3500, 3); tone(220, .3, 'sawtooth', .08, 880); },
     boom: function () { if (!ok('boom', .08)) return; noise(.8, .7, 'lowpass', 1400, 90); tone(95, .7, 'sine', .45, 35); noise(.15, .3, 'highpass', 2000); },
@@ -119,8 +120,8 @@
     },
     kill: function (d) {
       var b = d.b, p = b.position;
-      if (!d.fell) { Draw.burst(p.x, p.y, '#a855f7', b.boss ? 40 : 20, 'sq', b.boss ? 11 : 8); Draw.burst(p.x, p.y, '#bef264', b.boss ? 20 : 10, 'sq', 7); }
-      Draw.pop(p.x, Math.min(p.y, H - 40) - 20, (b.boss ? '25,000' : '5,000'), '#bef264', b.boss);
+      if (!d.fell) { Draw.happy(b); Draw.burst(p.x, p.y, '#fff3b0', b.boss ? 24 : 12, 'sq', b.boss ? 9 : 6); Draw.burst(p.x, p.y, '#ffb3d1', b.boss ? 16 : 8, 'feather', 5); }
+      Draw.pop(p.x, Math.min(p.y, H - 40) - b.r - 30, (b.boss ? '25,000' : '5,000'), '#ffd23f', b.boss);
       SFX.squash(b.boss);
     },
     ouch: function (b) { SFX.ouch(b.boss); },
@@ -231,12 +232,12 @@
     if (screen !== 'game' || sim !== s) return;
     showOnly('sResult');
     var last = s.index === LEVELS.length - 1;
-    $('resTitle').textContent = won ? (last ? 'You beat Angry Nerds!' : (s.lv.boss ? 'Boss squashed!' : 'Level cleared!')) : 'The bugs win this round';
+    $('resTitle').textContent = won ? (last ? 'You beat Angry Nerds!' : (s.lv.boss ? 'The boss is happy!' : 'Level cleared!')) : 'The grumps are still grumpy';
     $('resStars').innerHTML = [0, 1, 2].map(function (k) { return '<i class="big' + (won && k < s.stars ? ' on' : '') + '" style="animation-delay:' + (k * .35 + .2) + 's">' + starSvg(won && k < s.stars) + '</i>'; }).join('');
     $('resScore').textContent = s.score.toLocaleString('en-US');
     $('resBest').textContent = newBest ? 'New best score!' : 'Best ' + (save.best[s.index] || 0).toLocaleString('en-US');
     $('resNote').textContent = won ? (s.spare ? s.spare + ' spare bird' + (s.spare > 1 ? 's' : '') + ' gave ' + (s.spare * 10000).toLocaleString('en-US') + ' bonus points.' : '') :
-      (s.alive() === 1 ? 'Just one bug left. Try a different angle.' : s.alive() + ' bugs left. Try hitting the bottom of the towers.');
+      (s.alive() === 1 ? 'Just one grump left. Try a different angle.' : s.alive() + ' grumps left. Try hitting the bottom of the towers.');
     $('bNext').hidden = !won;
     $('bNext').textContent = last ? 'All worlds' : 'Next';
     $('bRetry').className = won ? '' : 'main';
