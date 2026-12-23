@@ -482,9 +482,8 @@ var Draw = (function () {
     // body
     var g = cx.createRadialGradient(-R * .3, -R * .45, R * .1, 0, 0, R * 1.05);
     g.addColorStop(0, L.body[0]); g.addColorStop(1, L.body[1]); cx.fillStyle = g;
-    cx.beginPath();
-    for (var i = 0; i <= 48; i++) { var t = i / 48 * Math.PI * 2, r2 = R * (1 + .035 * Math.sin(t * 8)); cx.lineTo(Math.cos(t) * r2, Math.sin(t) * r2 * .96); }
-    cx.closePath(); cx.fill(); cx.strokeStyle = OL; cx.lineWidth = 2.5; cx.stroke();
+    cx.beginPath(); cx.ellipse(0, 0, R, R * .96, 0, 0, Math.PI * 2);
+    cx.fill(); cx.strokeStyle = OL; cx.lineWidth = 2.5; cx.stroke();
     cx.fillStyle = L.belly; cx.beginPath(); cx.ellipse(R * .08, R * .42, R * .62, R * .45, 0, 0, Math.PI * 2); cx.fill();
     if (kind === 'ember') { cx.fillStyle = 'rgba(255,106,61,.25)'; for (i = 0; i < 3; i++) { circ(-R * .1 + i * R * .2, R * .45 + (i % 2) * 3, 2.2 * s); cx.fill(); } }
     if (kind === 'lilac') { cx.fillStyle = '#fff'; [[-.55, -.2], [-.6, .25]].forEach(function (p) { star4(p[0] * R, p[1] * R, 3.5 * s); }); }
@@ -563,8 +562,8 @@ var Draw = (function () {
     var g = cx.createRadialGradient(-r * .35, -r * .45, r * .1, 0, 0, r * 1.05);
     g.addColorStop(0, look.body[0]); g.addColorStop(1, look.body[1]); cx.fillStyle = g;
     cx.beginPath();
-    for (var i = 0; i <= 60; i++) { var a = i / 60 * Math.PI * 2, rr2 = r * (1 + .022 * Math.sin(a * 7 + t / 20)); cx.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2 * .97); }
-    cx.closePath(); cx.fill(); cx.strokeStyle = GOL; cx.lineWidth = Math.max(2, r / 11); cx.stroke();
+    cx.ellipse(0, 0, r, r * .97, 0, 0, Math.PI * 2);
+    cx.fill(); cx.strokeStyle = GOL; cx.lineWidth = Math.max(2, r / 11); cx.stroke();
     if (mood === 'happy') arms();
     cx.fillStyle = 'rgba(255,255,255,.5)'; cx.beginPath(); cx.ellipse(-r * .42, -r * .5, r * .2, r * .1, -.6, 0, Math.PI * 2); cx.fill();
     // top decoration
