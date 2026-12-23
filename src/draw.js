@@ -485,7 +485,7 @@ var Draw = (function () {
     cx.beginPath(); cx.ellipse(0, 0, R, R * .96, 0, 0, Math.PI * 2);
     cx.fill(); cx.strokeStyle = OL; cx.lineWidth = 2.5; cx.stroke();
     cx.fillStyle = L.belly; cx.beginPath(); cx.ellipse(R * .08, R * .42, R * .62, R * .45, 0, 0, Math.PI * 2); cx.fill();
-    if (kind === 'ember') { cx.fillStyle = 'rgba(255,106,61,.25)'; for (i = 0; i < 3; i++) { circ(-R * .1 + i * R * .2, R * .45 + (i % 2) * 3, 2.2 * s); cx.fill(); } }
+    if (kind === 'ember') { cx.fillStyle = 'rgba(255,106,61,.25)'; for (var i = 0; i < 3; i++) { circ(-R * .1 + i * R * .2, R * .45 + (i % 2) * 3, 2.2 * s); cx.fill(); } }
     if (kind === 'lilac') { cx.fillStyle = '#fff'; [[-.55, -.2], [-.6, .25]].forEach(function (p) { star4(p[0] * R, p[1] * R, 3.5 * s); }); }
     // wing
     cx.save(); cx.translate(-R * .25, R * .2); cx.rotate(-.3 + fl * (o.mood === 'fly' ? 2 : 1));
